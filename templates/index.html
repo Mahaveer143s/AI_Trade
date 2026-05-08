@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NSE AI Trading Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">NSE Intraday Monitor</p>
+          <h1>AI Trading Dashboard</h1>
+          <p class="subtext">Data-ranked setups only. No profit guarantee or fixed accuracy claim.</p>
+        </div>
+        <div class="status-panel">
+          <div class="status" id="marketStatus">Checking</div>
+          <span id="clock">{{ status.now }}</span>
+        </div>
+      </header>
+
+      <section class="metrics">
+        <div>
+          <span>Top Watchlist</span>
+          <strong id="candidateCount">{{ candidates|length }}</strong>
+        </div>
+        <div>
+          <span>Latest Signals</span>
+          <strong id="signalCount">{{ signals|length }}</strong>
+        </div>
+        <div>
+          <span>Analysis Window</span>
+          <strong id="analysisWindow">{{ status.analysis_window_minutes }} min</strong>
+        </div>
+        <div>
+          <span>Engine</span>
+          <strong id="engineState">{{ "Running" if status.engine_running else "Stopped" }}</strong>
+        </div>
+      </section>
+
+      <section class="best-setup" id="bestSetup">
+        {% if candidates %}
+        {% set best = candidates[0] %}
+        <div>
+          <span>Best Current Data Setup</span>
+          <h2>{{ best.stock }}</h2>
+          <p>{{ best.ai_reason or best.reason }}</p>
+        </div>
+        <div class="best-price">
+          <strong>Rs. {{ best.price }}</strong>
+          <span>{{ best.signal }} - Score {{ best.setup_score }} - {{ best.confidence }}</span>
+        </div>
+        {% else %}
+        <div>
+          <span>Best Current Data Setup</span>
+          <h2>Waiting for scan</h2>
+          <p>The engine will rank stocks after it receives live quote data.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="intraday-screen" id="intradayScreen">
+        <div class="intraday-head">
+          <div>
+            <p class="eyebrow">2 Second Live Watch</p>
+            <h2>Intraday Focus Stock</h2>
+          </div>
+          <span class="refresh-note" id="intradayRefresh">Waiting for price tick</span>
+        </div>
+        <div class="intraday-grid">
+          <div class="focus-card">
+            <span>Selected Stock</span>
+            <strong id="focusStock">Waiting</strong>
+            <small id="focusReason">The top ranked stock will appear here after scan.</small>
+          </div>
+          <div class="focus-card price-card">
+            <span>Live Price</span>
+            <strong id="focusPrice">--</strong>
+            <small id="focusDirection">Waiting</small>
+          </div>
+          <div class="focus-card">
+            <span>Target</span>
+            <strong id="focusTarget">--</strong>
+            <small>Calculated from current setup range</small>
+          </div>
+          <div class="focus-card">
+            <span>Stop Loss</span>
+            <strong id="focusStop">--</strong>
+            <small id="focusRiskReward">Risk/reward waiting</small>
+          </div>
+          <div class="focus-card">
+            <span>Pattern</span>
+            <strong id="focusPattern">--</strong>
+            <small id="focusBias">Neutral</small>
+          </div>
+          <div class="focus-card">
+            <span>Confidence</span>
+            <strong id="focusConfidence">--</strong>
+            <small>Based on confirmations</small>
+          </div>
+        </div>
+        <div class="ticks" id="priceTicks">No live ticks yet.</div>
+      </section>
+
+      <section class="performance-screen">
+        <div class="intraday-head">
+          <div>
+            <p class="eyebrow">Daily Learning</p>
+            <h2>Accuracy & Strategy Review</h2>
+          </div>
+          <a class="action-link" href="/api/report" target="_blank" rel="noreferrer">Generate report now</a>
+        </div>
+        <div class="performance-grid">
+          <div class="focus-card">
+            <span>Tracked Days</span>
+            <strong id="perfDays">--</strong>
+            <small>Saved report files</small>
+          </div>
+          <div class="focus-card">
+            <span>Average Accuracy</span>
+            <strong id="perfAccuracy">--</strong>
+            <small>Direction only, not profit</small>
+          </div>
+          <div class="focus-card">
+            <span>Total Setups</span>
+            <strong id="perfTotal">--</strong>
+            <small>Recorded recommendations</small>
+          </div>
+          <div class="focus-card">
+            <span>Best Day</span>
+            <strong id="perfBest">--</strong>
+            <small id="perfWorst">Worst day waiting</small>
+          </div>
+        </div>
+        <div class="advisor">
+          <strong>AI Tuning Advisor</strong>
+          <p id="advisorSummary">Waiting for report history.</p>
+          <ul id="advisorList"></ul>
+        </div>
+      </section>
+
+      <section class="section-head">
+        <div>
+          <p class="eyebrow">Live Ranking</p>
+          <h2>Latest 10 Stock Setups</h2>
+        </div>
+        <span class="refresh-note">Refreshes every 30 seconds</span>
+      </section>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Stock</th>
+              <th>Signal</th>
+              <th>Price</th>
+              <th>Target</th>
+              <th>Stop</th>
+              <th>Setup</th>
+              <th>Confidence</th>
+              <th>Move</th>
+              <th>Pattern</th>
+              <th>Volume</th>
+              <th>Data</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="candidatesBody">
+            {% for item in candidates %}
+            <tr>
+              <td>{{ item.rank }}</td>
+              <td>
+                <strong>{{ item.stock }}</strong>
+                <small>{{ item.company_name }}</small>
+              </td>
+              <td><span class="badge {{ 'call' if item.signal == 'BUY CALL' else 'put' if item.signal == 'BUY PUT' else 'watch' }}">{{ item.signal }}</span></td>
+              <td>Rs. {{ item.price }}</td>
+              <td>Rs. {{ item.target_price }}</td>
+              <td>Rs. {{ item.stop_loss }}</td>
+              <td>{{ item.setup_score }}</td>
+              <td>{{ item.confidence }}</td>
+              <td>{{ item.percent_change }}%</td>
+              <td>{{ item.candle_pattern }}</td>
+              <td>{{ item.volume }}</td>
+              <td>{{ item.source }}</td>
+              <td>{{ item.ai_reason or item.reason }}</td>
+            </tr>
+            {% else %}
+            <tr class="empty-row">
+              <td colspan="13">No ranked stocks yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-head secondary">
+        <div>
+          <p class="eyebrow">Telegram Alerts</p>
+          <h2>Latest Trade Signals</h2>
+        </div>
+      </section>
+
+      <section class="table-wrap compact">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Stock</th>
+              <th>Signal</th>
+              <th>Price</th>
+              <th>Score</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="signalsBody">
+            {% for signal in signals %}
+            <tr>
+              <td>{{ signal.timestamp }}</td>
+              <td>{{ signal.stock }}</td>
+              <td><span class="badge {{ 'call' if signal.direction == 'CALL' else 'put' }}">{{ signal.direction }}</span></td>
+              <td>Rs. {{ signal.price }}</td>
+              <td>{{ signal.score }}</td>
+              <td>{{ signal.ai_reason or signal.reason }}</td>
+            </tr>
+            {% else %}
+            <tr class="empty-row">
+              <td colspan="6">No qualifying Telegram trade signals yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span id="lastError">{{ status.last_scan_error or "No critical scan errors." }}</span>
+      </footer>
+    </main>
+
+    <script>
+      async function refreshDashboard() {
+        try {
+          const response = await fetch("/api/signals");
+          const payload = await response.json();
+
+          document.getElementById("marketStatus").textContent = payload.market_open ? "Market Open" : "Market Closed";
+          document.getElementById("marketStatus").className = payload.market_open ? "status open" : "status closed";
+          document.getElementById("clock").textContent = payload.now || "";
+          document.getElementById("candidateCount").textContent = payload.candidates.length;
+          document.getElementById("signalCount").textContent = payload.signals.length;
+          document.getElementById("analysisWindow").textContent = `${payload.analysis_window_minutes} min`;
+          document.getElementById("engineState").textContent = payload.engine_running ? "Running" : "Stopped";
+          document.getElementById("lastError").textContent = payload.last_scan_error || "No critical scan errors.";
+
+          renderBestSetup(payload.candidates);
+          renderCandidates(payload.candidates);
+          renderSignals(payload.signals);
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      async function refreshIntraday() {
+        try {
+          const response = await fetch("/api/intraday");
+          const payload = await response.json();
+          if (payload.status !== "ok" || !payload.focus) {
+            document.getElementById("intradayRefresh").textContent = payload.message || "Waiting for setup";
+            return;
+          }
+
+          const focus = payload.focus;
+          document.getElementById("focusStock").textContent = focus.stock || "Waiting";
+          document.getElementById("focusReason").textContent = focus.reason || "";
+          document.getElementById("focusPrice").textContent = `Rs. ${focus.price || "--"}`;
+          document.getElementById("focusDirection").textContent = `${focus.signal || "WATCH"} - ${focus.price_direction || "Waiting"}`;
+          document.getElementById("focusTarget").textContent = `Rs. ${focus.target_price || "--"}`;
+          document.getElementById("focusStop").textContent = `Rs. ${focus.stop_loss || "--"}`;
+          document.getElementById("focusRiskReward").textContent = `Risk/reward ${focus.risk_reward || "--"}`;
+          document.getElementById("focusPattern").textContent = focus.candle_pattern || "Waiting";
+          document.getElementById("focusBias").textContent = focus.next_bias || "Neutral";
+          document.getElementById("focusConfidence").textContent = focus.confidence || "--";
+          document.getElementById("intradayRefresh").textContent = `Updated ${payload.now || ""}`;
+
+          const ticks = (focus.history || []).slice(-12).map((tick) => {
+            return `<span>${escapeHtml(tick.time)} Rs. ${escapeHtml(String(tick.price))}</span>`;
+          }).join("");
+          document.getElementById("priceTicks").innerHTML = ticks || "No live ticks yet.";
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      async function refreshPerformance() {
+        try {
+          const response = await fetch("/api/performance");
+          const payload = await response.json();
+          const summary = payload.summary || {};
+          document.getElementById("perfDays").textContent = summary.days ?? "--";
+          document.getElementById("perfAccuracy").textContent = `${summary.average_accuracy ?? 0}%`;
+          document.getElementById("perfTotal").textContent = summary.total_recommendations ?? "--";
+          document.getElementById("perfBest").textContent = summary.best_day ? `${summary.best_day.date} ${summary.best_day.direction_accuracy_percent}%` : "--";
+          document.getElementById("perfWorst").textContent = summary.worst_day ? `Worst ${summary.worst_day.date} ${summary.worst_day.direction_accuracy_percent}%` : "Worst day waiting";
+
+          const advisor = payload.ai_tuning || {};
+          document.getElementById("advisorSummary").textContent = advisor.summary || "Waiting for report history.";
+          document.getElementById("advisorList").innerHTML = (advisor.suggestions || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      function renderBestSetup(candidates) {
+        const target = document.getElementById("bestSetup");
+        if (!candidates.length) {
+          target.innerHTML = `
+            <div>
+              <span>Best Current Data Setup</span>
+              <h2>Waiting for scan</h2>
+              <p>The engine will rank stocks after it receives live quote data.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const best = candidates[0];
+        target.innerHTML = `
+          <div>
+            <span>Best Current Data Setup</span>
+            <h2>${escapeHtml(best.stock)}</h2>
+            <p>${escapeHtml(best.ai_reason || best.reason || "")}</p>
+          </div>
+          <div class="best-price">
+            <strong>Rs. ${escapeHtml(String(best.price || ""))}</strong>
+            <span>${escapeHtml(best.signal || "")} - Score ${escapeHtml(String(best.setup_score || ""))} - ${escapeHtml(best.confidence || "")}</span>
+          </div>
+        `;
+      }
+
+      function renderCandidates(candidates) {
+        const body = document.getElementById("candidatesBody");
+        if (!candidates.length) {
+          body.innerHTML = '<tr class="empty-row"><td colspan="13">No ranked stocks yet.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = candidates.map((item) => {
+          const badgeClass = item.signal === "BUY CALL" ? "call" : item.signal === "BUY PUT" ? "put" : "watch";
+          return `
+            <tr>
+              <td>${escapeHtml(String(item.rank || ""))}</td>
+              <td><strong>${escapeHtml(item.stock || "")}</strong><small>${escapeHtml(item.company_name || "")}</small></td>
+              <td><span class="badge ${badgeClass}">${escapeHtml(item.signal || "")}</span></td>
+              <td>Rs. ${escapeHtml(String(item.price || ""))}</td>
+              <td>Rs. ${escapeHtml(String(item.target_price || ""))}</td>
+              <td>Rs. ${escapeHtml(String(item.stop_loss || ""))}</td>
+              <td>${escapeHtml(String(item.setup_score || ""))}</td>
+              <td>${escapeHtml(item.confidence || "")}</td>
+              <td>${escapeHtml(String(item.percent_change || ""))}%</td>
+              <td>${escapeHtml(item.candle_pattern || "")}</td>
+              <td>${escapeHtml(String(item.volume || ""))}</td>
+              <td>${escapeHtml(item.source || "")}</td>
+              <td>${escapeHtml(item.ai_reason || item.reason || "")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderSignals(signals) {
+        const body = document.getElementById("signalsBody");
+        if (!signals.length) {
+          body.innerHTML = '<tr class="empty-row"><td colspan="6">No qualifying Telegram trade signals yet.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = signals.map((signal) => {
+          const direction = signal.direction || (signal.signal === "BUY CALL" ? "CALL" : "PUT");
+          const badgeClass = direction === "CALL" ? "call" : "put";
+          return `
+            <tr>
+              <td>${escapeHtml(signal.timestamp || "")}</td>
+              <td>${escapeHtml(signal.stock || "")}</td>
+              <td><span class="badge ${badgeClass}">${escapeHtml(direction)}</span></td>
+              <td>Rs. ${escapeHtml(String(signal.price || ""))}</td>
+              <td>${escapeHtml(String(signal.score || ""))}</td>
+              <td>${escapeHtml(signal.ai_reason || signal.reason || "")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char]));
+      }
+
+      refreshDashboard();
+      refreshIntraday();
+      refreshPerformance();
+      setInterval(refreshDashboard, 30000);
+      setInterval(refreshIntraday, 2000);
+      setInterval(refreshPerformance, 60000);
+    </script>
+  </body>
+</html>

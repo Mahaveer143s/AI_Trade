@@ -1,0 +1,11 @@
+timestamp,stock,signal,entry_price,exit_price,target_price,stop_loss,setup_score,source,correct_direction,points_in_signal_direction,reason
+2026-05-08 14:10:18,TITAN.NS,BUY CALL,4533.0,4530.9,4614.59,4492.2,8,nse-india,False,-2.1,stock is positive by 5.24%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,SBIN.NS,BUY PUT,1035.9,1034.4,1017.25,1045.22,8,nse-india,True,1.5,stock is negative by -5.14%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,ASIANPAINT.NS,BUY CALL,2598.2,2600.3,2639.82,2575.31,7.67,nse-india,True,2.1,stock is positive by 2.67%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,HDFCBANK.NS,BUY PUT,778.8,778.5,768.66,784.38,7.17,nse-india,True,0.3,stock is negative by -2.17%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,AXISBANK.NS,BUY PUT,1267.9,1268.4,1253.29,1275.93,6.92,nse-india,False,-0.5,stock is negative by -1.92%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,IOC.NS,BUY PUT,144.45,144.45,143.01,145.24,6.66,nse-india,False,0.0,stock is negative by -1.66%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,BAJFINANCE.NS,BUY PUT,958.15,957.5,948.66,963.42,6.5,nse-india,True,0.65,stock is negative by -1.50%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,LT.NS,BUY PUT,3968.0,3968.8,3935.38,3985.94,6.37,nse-india,False,-0.8,stock is negative by -1.37%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,INFY.NS,BUY CALL,1178.3,1178.4,1187.77,1173.09,6.34,nse-india,True,0.1,stock is positive by 1.34%; meaningful intraday movement; usable day range
+2026-05-08 14:10:18,ICICIBANK.NS,BUY PUT,1264.2,1264.4,1255.4,1269.04,6.16,nse-india,False,-0.2,stock is negative by -1.16%; meaningful intraday movement; usable day range

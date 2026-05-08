@@ -1,0 +1,419 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1116;
+  --panel: #171c23;
+  --panel-2: #202733;
+  --line: #303946;
+  --text: #eff4fa;
+  --muted: #9ca8b8;
+  --green: #28d17c;
+  --red: #ff6170;
+  --yellow: #f0bd4f;
+  --blue: #6ba6ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.shell {
+  width: min(1280px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0;
+}
+
+.topbar,
+.section-head,
+.best-setup,
+.metrics,
+.intraday-screen {
+  display: grid;
+  gap: 16px;
+}
+
+.topbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eyebrow,
+.subtext,
+.refresh-note,
+.footer,
+small {
+  color: var(--muted);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 8px;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.05;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: 24px;
+}
+
+.subtext {
+  margin-bottom: 0;
+  max-width: 720px;
+}
+
+.status-panel {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.status {
+  min-width: 130px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--yellow);
+  text-align: center;
+  font-weight: 800;
+}
+
+.status.open {
+  color: var(--green);
+}
+
+.status.closed {
+  color: var(--red);
+}
+
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 22px 0;
+}
+
+.metrics div,
+.best-setup,
+.intraday-screen,
+.focus-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.metrics div {
+  min-height: 88px;
+  padding: 16px;
+}
+
+.metrics span,
+.best-setup span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.metrics strong {
+  display: block;
+  font-size: 22px;
+}
+
+.best-setup {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.best-setup h2 {
+  margin-bottom: 8px;
+  font-size: 32px;
+}
+
+.best-setup p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.best-price {
+  text-align: right;
+}
+
+.best-price strong {
+  display: block;
+  font-size: 28px;
+}
+
+.best-price span {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.intraday-screen {
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.performance-screen {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.intraday-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.intraday-grid {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(5, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.advisor {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.advisor strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.advisor p {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+
+.advisor ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text);
+}
+
+.action-link {
+  color: var(--blue);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.focus-card {
+  min-height: 116px;
+  padding: 15px;
+}
+
+.focus-card span {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.focus-card strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 23px;
+}
+
+.focus-card small {
+  line-height: 1.35;
+}
+
+.price-card strong {
+  color: var(--blue);
+}
+
+.ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ticks span {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+
+.section-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin: 22px 0 12px;
+}
+
+.section-head.secondary {
+  margin-top: 30px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+table {
+  width: 100%;
+  min-width: 1320px;
+  border-collapse: collapse;
+}
+
+.compact table {
+  min-width: 840px;
+}
+
+th,
+td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+td {
+  font-size: 14px;
+}
+
+td strong,
+td small {
+  display: block;
+}
+
+td small {
+  margin-top: 4px;
+  max-width: 220px;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+.badge {
+  display: inline-flex;
+  min-width: 78px;
+  justify-content: center;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.badge.call {
+  background: rgba(40, 209, 124, 0.12);
+  color: var(--green);
+}
+
+.badge.put {
+  background: rgba(255, 97, 112, 0.12);
+  color: var(--red);
+}
+
+.badge.watch {
+  background: rgba(240, 189, 79, 0.12);
+  color: var(--yellow);
+}
+
+.empty-row td {
+  padding: 42px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 12px 0;
+  font-size: 13px;
+}
+
+.footer a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 800;
+}
+
+@media (max-width: 820px) {
+  .shell {
+    width: min(100% - 20px, 1280px);
+    padding: 20px 0;
+  }
+
+  .topbar,
+  .section-head,
+  .best-setup,
+  .intraday-head {
+    grid-template-columns: 1fr;
+  }
+
+  .status-panel,
+  .best-price {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .intraday-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "market": {
+    "timezone": "Asia/Kolkata",
+    "open_time": "09:15",
+    "close_time": "15:30",
+    "startup_message_time": "09:00",
+    "stop_message_time": "15:30"
+  },
+  "strategy": {
+    "ema_fast": 9,
+    "ema_slow": 21,
+    "rsi_period": 14,
+    "rsi_bullish_min": 50,
+    "rsi_bearish_max": 50,
+    "volume_multiplier": 1.2,
+    "minimum_score": 5
+  },
+  "risk": {
+    "max_trades_per_day": 8,
+    "max_trades_per_stock_per_day": 2,
+    "signal_cooldown_minutes": 15,
+    "scan_interval_seconds": 300
+  },
+  "data": {
+    "interval": "5m",
+    "period": "5d",
+    "analysis_window_minutes": 45,
+    "fallback_api_base_url": "http://65.0.104.9",
+    "default_symbols": [
+      "RELIANCE.NS",
+      "TCS.NS",
+      "INFY.NS",
+      "HDFCBANK.NS",
+      "ICICIBANK.NS",
+      "SBIN.NS",
+      "AXISBANK.NS",
+      "LT.NS",
+      "BHARTIARTL.NS",
+      "ITC.NS",
+      "MARUTI.NS",
+      "TATAMOTORS.NS",
+      "ADANIENT.NS",
+      "HINDUNILVR.NS",
+      "KOTAKBANK.NS",
+      "BAJFINANCE.NS",
+      "TITAN.NS",
+      "ASIANPAINT.NS",
+      "IOC.NS"
+    ],
+    "fallback_symbols": [
+      "NIFTYBEES.NS",
+      "BANKBEES.NS"
+    ]
+  },
+  "ai": {
+    "gemini_model": "gemini-1.5-flash",
+    "max_news_symbols": 20
+  }
+}
